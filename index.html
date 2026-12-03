@@ -3011,6 +3011,220 @@ body{
 .essay-body li{margin-bottom:0.4rem}
 .essay-body hr{border:none;border-top:1px solid rgba(201,160,82,0.3);margin:2rem 0}
 @media (max-width:600px){.essay-reader h1{font-size:1.55rem}.essay-body{font-size:1rem}}
+
+/* ── STEP 2 SURGICAL UI & MOBILE FIXES ── */
+html,body{
+  max-width:100%;
+  overflow-x:clip;
+}
+#nav{
+  width:100%;
+  max-width:100vw;
+  gap:1rem;
+}
+.nav-links{
+  gap:0.35rem;
+  flex-wrap:nowrap;
+}
+.nav-links li a,
+.nav-more-btn{
+  white-space:nowrap;
+  font-family:'DM Mono',monospace;
+  font-size:0.74rem;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--parchment2);
+  padding:0.45rem 0.72rem;
+  border-radius:999px;
+  border:1px solid transparent;
+  background:transparent;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:0.3rem;
+}
+.nav-more-btn:hover,
+.nav-more-item[open] > .nav-more-btn{
+  color:var(--parchment);
+  background:rgba(30,58,47,0.06);
+  border-color:rgba(30,58,47,0.14);
+}
+.nav-more-item{
+  position:relative;
+}
+.nav-more-item > summary{
+  list-style:none;
+}
+.nav-more-item > summary::-webkit-details-marker{
+  display:none;
+}
+.nav-more-dropdown{
+  position:absolute;
+  top:calc(100% + 0.5rem);
+  right:0;
+  min-width:210px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:0 16px 42px rgba(32,56,47,0.12);
+  padding:0.45rem;
+  display:flex;
+  flex-direction:column;
+  gap:0.15rem;
+  z-index:200;
+}
+.nav-more-dropdown a{
+  display:block;
+  padding:0.55rem 0.8rem;
+  border-radius:9px;
+  font-family:'DM Mono',monospace;
+  font-size:0.72rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--parchment2);
+  text-decoration:none;
+  white-space:nowrap;
+}
+.nav-more-dropdown a:hover,
+.nav-more-dropdown a.active{
+  color:var(--parchment);
+  background:rgba(30,58,47,0.06);
+}
+.nav-mobile-section-label{
+  font-family:'DM Mono',monospace;
+  font-size:0.64rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:0.65rem 0.6rem 0.25rem;
+  border-top:1px solid rgba(30,58,47,0.09);
+  margin-top:0.35rem;
+}
+.nav-mobile-section-label:first-child{
+  border-top:none;
+  margin-top:0;
+}
+.sidebar-toc-details{
+  width:100%;
+}
+.sidebar-toc-summary{
+  list-style:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:0.5rem;
+  user-select:none;
+}
+.sidebar-toc-summary::-webkit-details-marker{
+  display:none;
+}
+.sidebar-toc-summary::after{
+  content:'▾';
+  font-size:0.85rem;
+  color:var(--gold-dim);
+  transition:transform 0.2s ease;
+}
+.sidebar-toc-details:not([open]) > .sidebar-toc-summary::after{
+  transform:rotate(-90deg);
+}
+.sidebar-toc-count{
+  font-size:0.68rem;
+  color:var(--muted);
+  margin-left:auto;
+  margin-right:0.35rem;
+}
+.essay-card h3,.essay-reader h1,.essay-body,.essay-body h2{
+  font-family:'EB Garamond',Georgia,serif;
+}
+.essay-meta,.essay-origin{
+  font-family:'DM Mono',monospace;
+}
+.page,.hero,.section-container,.entry-layout,.entry-sidebar,.entry-content,.entry-section,.entry-body{
+  min-width:0;
+  max-width:100%;
+}
+.entry-body a,.entry-body p,.entry-body li,.sidebar-nav li a{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.entry-body img,.entry-body svg,.entry-body iframe{
+  max-width:100%;
+  height:auto;
+}
+.entry-body table,.entry-body pre{
+  display:block;
+  max-width:100%;
+  overflow-x:auto;
+}
+@media(max-width:900px){
+  .entry-layout{
+    grid-template-columns:minmax(0,1fr);
+    padding:1.1rem 1rem 3.5rem;
+    gap:1.1rem;
+  }
+  .entry-sidebar{
+    position:static;
+    top:auto;
+    max-height:none;
+    padding:0.85rem 1rem;
+  }
+  .sidebar-back{
+    margin-bottom:0.55rem;
+    padding-bottom:0.55rem;
+  }
+  .sidebar-toc-details:not([open]) .sidebar-toc-summary{
+    margin-bottom:0;
+  }
+  .sidebar-toc-details[open] .sidebar-nav{
+    margin-top:0.65rem;
+    max-height:55vh;
+    overflow-y:auto;
+  }
+}
+@media(max-width:768px){
+  #nav{
+    padding:0 1rem;
+    height:64px;
+  }
+  .nav-logo{
+    font-size:1.12rem;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .nav-links,
+  .nav-enter-btn{
+    display:none !important;
+  }
+  .nav-mobile-toggle{
+    display:flex !important;
+    flex-shrink:0;
+  }
+  .hero{
+    padding:6.5rem 1rem 3rem;
+  }
+  .hero-title{
+    font-size:clamp(2.1rem,9vw,2.8rem);
+    max-width:100%;
+  }
+  .hero-cta-row{
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+  }
+  .archive-grid,
+  .pillars-grid,
+  .evidence-grid,
+  .path-grid,
+  .pattern-atlas-grid,
+  .librarian-office,
+  .signal-grid{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -3036,33 +3250,41 @@ body{
     The Cosmic Forum
   </div>
   <ul class="nav-links">
-    <li><a href="#" data-page-target="home" onclick="showPage('home');return false">Home</a></li>
-    <li><a href="#" data-page-target="archive" onclick="showPage('archive');return false">The Archive</a></li>
+    <li><a href="#" data-page-target="archive" onclick="showPage('archive');return false">Archive</a></li>
     <li><a href="#" data-page-target="essays" onclick="showPage('essays');return false">Essays</a></li>
-    <li><a href="#" data-page-target="living-record" onclick="showPage('living-record');return false">Living Record</a></li>
-    <li><a href="#" data-page-target="pressure" onclick="showPage('pressure');return false">Current Pressure</a></li>
     <li><a href="#" data-page-target="paths" onclick="showPage('paths');return false">Inquiry</a></li>
-    <li><a href="#" data-page-target="librarian" onclick="showPage('librarian');return false">Librarian</a></li>
-    <li><a href="#" data-page-target="signal" onclick="showPage('signal');return false">Signal Feed</a></li>
-    <li><a href="#" data-page-target="founding" onclick="showPage('founding');return false">Founding Statement</a></li>
-    <li><a href="#" data-page-target="standards" onclick="showPage('standards');return false">Standards</a></li>
-    <li><a href="#" data-page-target="method" onclick="showPage('method');return false">The Method</a></li>
-    <li><a href="#" data-page-target="threads" onclick="showPage('threads');return false">Threads</a></li>
+    <li><a href="#" data-page-target="method" onclick="showPage('method');return false">Method</a></li>
+    <li>
+      <details class="nav-more-item" id="nav-more-details">
+        <summary class="nav-more-btn">More ▾</summary>
+        <div class="nav-more-dropdown">
+          <a href="#" data-page-target="living-record" onclick="showPage('living-record');document.getElementById('nav-more-details').open=false;return false">Living Record</a>
+          <a href="#" data-page-target="pressure" onclick="showPage('pressure');document.getElementById('nav-more-details').open=false;return false">Current Pressure</a>
+          <a href="#" data-page-target="librarian" onclick="showPage('librarian');document.getElementById('nav-more-details').open=false;return false">Librarian</a>
+          <a href="#" data-page-target="signal" onclick="showPage('signal');document.getElementById('nav-more-details').open=false;return false">Signal Feed</a>
+          <a href="#" data-page-target="founding" onclick="showPage('founding');document.getElementById('nav-more-details').open=false;return false">Founding Statement</a>
+          <a href="#" data-page-target="standards" onclick="showPage('standards');document.getElementById('nav-more-details').open=false;return false">Standards</a>
+          <a href="#" data-page-target="threads" onclick="showPage('threads');document.getElementById('nav-more-details').open=false;return false">Threads</a>
+        </div>
+      </details>
+    </li>
   </ul>
   <button class="nav-mobile-toggle" id="nav-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-mobile-menu"><span></span></button>
   <button class="nav-enter-btn" data-page-target="archive" onclick="showPage('archive')">Open the Archive</button>
   <div class="nav-mobile-menu" id="nav-mobile-menu">
+    <div class="nav-mobile-section-label">Primary</div>
     <a href="#" data-page-target="home">Home</a>
-    <a href="#" data-page-target="archive">The Archive</a>
+    <a href="#" data-page-target="archive">Archive</a>
     <a href="#" data-page-target="essays">Essays</a>
+    <a href="#" data-page-target="paths">Inquiry</a>
+    <a href="#" data-page-target="method">Method</a>
+    <div class="nav-mobile-section-label">More Rooms</div>
     <a href="#" data-page-target="living-record">Living Record</a>
     <a href="#" data-page-target="pressure">Current Pressure</a>
-    <a href="#" data-page-target="paths">Inquiry</a>
     <a href="#" data-page-target="librarian">Librarian</a>
     <a href="#" data-page-target="signal">Signal Feed</a>
     <a href="#" data-page-target="founding">Founding Statement</a>
     <a href="#" data-page-target="standards">Standards</a>
-    <a href="#" data-page-target="method">The Method</a>
     <a href="#" data-page-target="threads">Threads</a>
   </div>
 </nav>
@@ -3358,8 +3580,10 @@ body{
     <!-- Sticky Section Nav -->
     <aside class="entry-sidebar">
       <div class="sidebar-back" onclick="showPage('archive')">← Back to Archive</div>
-      <div class="sidebar-label">In This Entry</div>
-      <ul class="sidebar-nav" id="entry-sidebar-nav"></ul>
+      <details class="sidebar-toc-details" id="entry-toc-details" open>
+        <summary class="sidebar-label sidebar-toc-summary">In This Entry <span class="sidebar-toc-count" id="entry-toc-count"></span></summary>
+        <ul class="sidebar-nav" id="entry-sidebar-nav"></ul>
+      </details>
     </aside>
     <!-- Entry Content -->
     <article class="entry-content" id="entry-content-area"></article>
@@ -6275,9 +6499,22 @@ async function renderEntry(id){
     navTargets=sectionNodes.map((section,index)=>{
       const titleNode=section.querySelector('.entry-section-title');
       const explicitLabel=titleNode ? titleNode.getAttribute('data-nav-label') : '';
-      const label=titleNode
-        ? (explicitLabel || titleNode.textContent.replace(/\s+/g,' ').trim())
-        : (index===0 ? 'Introduction' : section.id.replace(/^entry-sec-/,'').replace(/-/g,' '));
+      let label='';
+      if(titleNode){
+        label=(explicitLabel || titleNode.textContent.replace(/\s+/g,' ').trim());
+      }else{
+        const fallbackHeading=section.querySelector('h2, h3, .evidence-title, .open-q-title, .source-trail-title');
+        if(fallbackHeading && fallbackHeading.textContent.trim()){
+          label=fallbackHeading.textContent.replace(/\s+/g,' ').trim();
+        }else{
+          const rawSlug=section.id.replace(/^entry-sec-/,'').replace(/^\d+-/,'');
+          if(index===0 || /^intro(\b|-|$)/i.test(rawSlug)){
+            label='Introduction';
+          }else{
+            label=rawSlug.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+          }
+        }
+      }
       return {id:section.id,label};
     });
   }else if(headingNodes.length){
@@ -6308,7 +6545,15 @@ async function renderEntry(id){
     const sidebarItems = entry.sections || ['Introduction','Part One','Part Two','What Remains Open'];
     navTargets=sidebarItems.map(s=>({id:`entry-sec-${slugify(s)}`,label:s}));
   }
-  document.getElementById('entry-sidebar-nav').innerHTML=navTargets.map(t=>`<li><a href="#${t.id}" onclick="scrollToSection('${t.id}');return false">${t.label}</a></li>`).join('');
+  const tocDetails=document.getElementById('entry-toc-details');
+  const tocCount=document.getElementById('entry-toc-count');
+  if(tocCount){
+    tocCount.textContent=`(${navTargets.length})`;
+  }
+  if(tocDetails){
+    tocDetails.open=window.innerWidth > 900;
+  }
+  document.getElementById('entry-sidebar-nav').innerHTML=navTargets.map(t=>`<li><a href="#${t.id}" onclick="scrollToSection('${t.id}');if(window.innerWidth<=900){const d=document.getElementById('entry-toc-details');if(d)d.open=false;}return false">${t.label}</a></li>`).join('');
   setTimeout(()=>{
     initEntrySections();
     triggerReveals();
