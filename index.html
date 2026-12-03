@@ -3136,6 +3136,24 @@ html,body{
   margin-left:auto;
   margin-right:0.35rem;
 }
+.hero-lead-claim{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,3.6vw,3.15rem);
+  font-weight:500;
+  line-height:1.28;
+  letter-spacing:-0.01em;
+  color:var(--parchment);
+  max-width:28ch;
+  margin:0 auto 2rem;
+}
+.home-founding-note{
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:1.12rem;
+  line-height:1.75;
+  color:var(--parchment2);
+  max-width:62ch;
+  margin:0.75rem auto 0;
+}
 .essay-card h3,.essay-reader h1,.essay-body,.essay-body h2{
   font-family:'EB Garamond',Georgia,serif;
 }
@@ -3210,6 +3228,10 @@ html,body{
     font-size:clamp(2.1rem,9vw,2.8rem);
     max-width:100%;
   }
+  .hero-lead-claim{
+    font-size:clamp(1.65rem,6.8vw,2.15rem);
+    line-height:1.32;
+  }
   .hero-cta-row{
     flex-direction:column;
     align-items:stretch;
@@ -3229,8 +3251,6 @@ html,body{
 </head>
 <body>
 
-<!-- Sacred geometry background -->
-<div class="sacred-bg"></div>
 <!-- Starfield -->
 <canvas id="starfield"></canvas>
 
@@ -3310,33 +3330,17 @@ html,body{
 <div id="page-home" class="page active">
 
   <section class="hero">
-    <div class="hero-eyebrow">Start reading the record</div>
+    <div class="hero-eyebrow">July 12, 1562 · Maní, Yucatán</div>
 
-    <!-- Flower of Life Sigil -->
-    <svg class="hero-sigil" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="55" cy="55" r="52" stroke="#c9a052" stroke-width="0.5" opacity="0.3"/>
-      <circle cx="55" cy="55" r="20" stroke="#c9a052" stroke-width="1" opacity="0.9"/>
-      <circle cx="55" cy="35" r="20" stroke="#c9a052" stroke-width="0.7" opacity="0.6"/>
-      <circle cx="55" cy="75" r="20" stroke="#c9a052" stroke-width="0.7" opacity="0.6"/>
-      <circle cx="37.7" cy="45" r="20" stroke="#c9a052" stroke-width="0.7" opacity="0.6"/>
-      <circle cx="72.3" cy="45" r="20" stroke="#c9a052" stroke-width="0.7" opacity="0.6"/>
-      <circle cx="37.7" cy="65" r="20" stroke="#c9a052" stroke-width="0.7" opacity="0.6"/>
-      <circle cx="72.3" cy="65" r="20" stroke="#c9a052" stroke-width="0.7" opacity="0.6"/>
-      <!-- center dot -->
-      <circle cx="55" cy="55" r="2.5" fill="#c9a052" opacity="0.8"/>
-    </svg>
-
-    <h1 class="hero-title">The Cosmic Forum</h1>
-    <p class="hero-subtitle">The Cosmic Forum is an archive of history, power, memory, and living systems. It is built for reading first: source trails attached, uncertainty labeled, and interpretation separated from record.</p>
+    <h1 class="hero-lead-claim">On July 12, 1562, a Spanish friar burned the Maya books and wrote down why. Four centuries later, his own notes helped decode the writing he tried to erase.</h1>
 
     <div class="hero-cta-row">
-      <button class="btn-primary" onclick="showEntry('001')">Start Entry 001</button>
-      <button class="btn-ghost" onclick="showEntry('002')">Read Sumeria</button>
-      <button class="btn-ghost" onclick="showEntry('035')">Read The Erased Goddess</button>
+      <button class="btn-primary" onclick="showEntry('009')">Read the record — Entry 009</button>
+      <button class="btn-ghost" onclick="showPage('archive')">Browse the Archive</button>
     </div>
 
     <div class="scroll-cue">
-      <span>Begin</span>
+      <span>Continue</span>
       <div class="scroll-line"></div>
     </div>
   </section>
@@ -3345,9 +3349,9 @@ html,body{
   <div style="background:var(--deep);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
     <div class="section-container" style="padding:4rem 2rem;">
       <div class="section-header">
-        <div class="section-eyebrow">Begin Here</div>
+        <div class="section-eyebrow">The Cosmic Forum</div>
         <div class="section-title">Three Doors Into the Record</div>
-        <p class="section-desc">Start with the deep-time problem, the first administrative civilization, or the missing feminine sacred record. Everything else stays one click away in the archive.</p>
+        <p class="home-founding-note">The Cosmic Forum is an archive of history, power, memory, and living systems. It is built for reading first: source trails attached, uncertainty labeled, and interpretation separated from record.</p>
         <div class="gold-rule"></div>
       </div>
       <div class="archive-grid" id="home-archive-preview"></div>
@@ -4868,7 +4872,7 @@ function applyEvidenceModeState(){
   if(toggle){
     toggle.classList.toggle('active',evidenceModeEnabled);
     toggle.setAttribute('aria-pressed',evidenceModeEnabled ? 'true' : 'false');
-    toggle.textContent=evidenceModeEnabled ? 'Evidence Mode On' : 'Evidence Mode Off';
+    toggle.textContent=evidenceModeEnabled ? 'Record only' : 'Full reading';
   }
 }
 
@@ -6376,7 +6380,7 @@ async function renderEntry(id){
     <div class="entry-header">
       <div class="entry-header-top">
         <div class="entry-series">${getEntrySeriesLabel(baseEntry)}</div>
-        <button class="entry-mode-toggle ${evidenceModeEnabled ? 'active' : ''}" id="entry-mode-toggle" type="button" onclick="toggleEvidenceMode()" aria-pressed="${evidenceModeEnabled ? 'true' : 'false'}">${evidenceModeEnabled ? 'Evidence Mode On' : 'Evidence Mode Off'}</button>
+        <button class="entry-mode-toggle ${evidenceModeEnabled ? 'active' : ''}" id="entry-mode-toggle" type="button" onclick="toggleEvidenceMode()" aria-pressed="${evidenceModeEnabled ? 'true' : 'false'}">${evidenceModeEnabled ? 'Record only' : 'Full reading'}</button>
       </div>
       <h1 class="entry-h1">${baseEntry.title}</h1>
       <div class="entry-h2">${baseEntry.subtitle || ''}</div>
@@ -6463,7 +6467,7 @@ async function renderEntry(id){
     <div class="entry-header">
       <div class="entry-header-top">
         <div class="entry-series">${seriesLabel}</div>
-        <button class="entry-mode-toggle ${evidenceModeEnabled ? 'active' : ''}" id="entry-mode-toggle" type="button" onclick="toggleEvidenceMode()" aria-pressed="${evidenceModeEnabled ? 'true' : 'false'}">${evidenceModeEnabled ? 'Evidence Mode On' : 'Evidence Mode Off'}</button>
+        <button class="entry-mode-toggle ${evidenceModeEnabled ? 'active' : ''}" id="entry-mode-toggle" type="button" onclick="toggleEvidenceMode()" aria-pressed="${evidenceModeEnabled ? 'true' : 'false'}">${evidenceModeEnabled ? 'Record only' : 'Full reading'}</button>
       </div>
       <h1 class="entry-h1">${entry.title}</h1>
       <div class="entry-h2">${entry.subtitle}</div>
