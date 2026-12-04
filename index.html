@@ -331,6 +331,11 @@ a{color:inherit;text-decoration:none}
   font-family:'Inter',sans-serif;font-size:0.6rem;letter-spacing:0.2em;
   text-transform:uppercase;color:var(--gold-dim);margin-bottom:0.75rem;
 }
+.entry-era-note{
+  font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.08em;
+  color:var(--muted);margin:-0.45rem 0 0.7rem;line-height:1.4;
+}
+.entry-header-era-note{margin:0.35rem 0 0;}
 .entry-title{
   font-family:'Raleway',sans-serif;font-size:1.05rem;font-weight:600;
   letter-spacing:0.03em;color:var(--parchment);margin-bottom:0.5rem;
@@ -357,6 +362,7 @@ a{color:inherit;text-decoration:none}
 .tag-contested{color:var(--contested);border-color:rgba(251,191,36,0.25);background:var(--contested-bg);}
 .tag-symbolic{color:var(--symbolic);border-color:rgba(167,139,250,0.25);background:var(--symbolic-bg);}
 .tag-unknown{color:var(--unknown);border-color:rgba(148,163,184,0.25);background:var(--unknown-bg);}
+.tag-sources-pending{color:var(--unknown);border-color:rgba(148,163,184,0.28);background:var(--unknown-bg);white-space:normal;line-height:1.35;}
 .entry-arrow{
   color:var(--gold-dim);font-size:1rem;transition:transform 0.2s ease;
 }
@@ -470,7 +476,7 @@ a{color:inherit;text-decoration:none}
 .entry-subsection-title{
   font-family:'Raleway',sans-serif;font-size:1rem;font-weight:500;
   letter-spacing:0.04em;margin:2rem 0 0.75rem;
-  display:flex;align-items:center;gap:0.75rem;
+  display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;
 }
 .truth-badge{
   font-family:'Inter',sans-serif;font-size:0.55rem;letter-spacing:0.1em;
@@ -482,6 +488,7 @@ a{color:inherit;text-decoration:none}
 .badge-contested{color:var(--contested);border-color:rgba(251,191,36,0.3);background:var(--contested-bg);}
 .badge-symbolic{color:var(--symbolic);border-color:rgba(167,139,250,0.3);background:var(--symbolic-bg);}
 .badge-unknown{color:var(--unknown);border-color:rgba(148,163,184,0.3);background:var(--unknown-bg);}
+.badge-sources-pending{color:var(--unknown);border-color:rgba(148,163,184,0.3);background:var(--unknown-bg);white-space:normal;flex-shrink:1;line-height:1.35;text-align:left;}
 
 .entry-body p{margin-bottom:1.1rem;color:var(--parchment);}
 .entry-body p.intro-p{
@@ -4407,10 +4414,10 @@ function closeMobileNav(){
 }
 
 const ARCHIVE_CHRONOLOGY_ORDER=[
-  '001','035','002','003','023','004','011','025','016','021','024','026','028',
-  '005','012','013','017','007','006','009','047','046','008','019','036','050',
-  '033','038','040','027','039','049','041','045','037','043','051','042','055','052',
-  '022','020','010','018','053','032','014','044','031','048','034','030',
+  '061','062','001','035','021','002','063','003','023','004','028','060','056','011','025','058','016','026','024','057',
+  '005','012','013','017','007','006','009','059','047','046','008','019','036','050',
+  '033','038','040','039','027','049','041','055','045','037','043','051','042','052',
+  '022','031','020','010','018','053','032','014','044','048','034','030',
   '054','015','029'
 ];
 const THREAD_SEQUENCE_ORDER=['T001','T002','T003','T004','T005'];
@@ -4890,16 +4897,66 @@ function toggleEvidenceMode(){
   applyEvidenceModeState();
 }
 
+const UNLINKED_VERIFIED_LABEL='Sources named, links being added';
+const ERA_PLACEMENT_NOTE='No start year · placed by era';
+
+function chapterPlacedByEra(entry){
+  if(!entry) return false;
+  const id=String(entry.id || '');
+  if(!/^\d+$/.test(id)) return false;
+  const period=String(entry.period || '').trim();
+  return !/^(?:c\.\s*|~\s*)?\d[\d,]*(?:s)?\b/i.test(period);
+}
+
+function entryHasSourceLink(entry){
+  if(!entry) return false;
+  const content=String(entry.content || '');
+  if(/<a\b[^>]*href=["']https?:\/\//i.test(content)) return true;
+  const entries=REFERENCE_DATA && REFERENCE_DATA.entries && typeof REFERENCE_DATA.entries==='object'
+    ? REFERENCE_DATA.entries
+    : {};
+  const reference=entries[String(entry.id || '')];
+  if(reference && reference.status==='authored' && Array.isArray(reference.sources)){
+    if(reference.sources.some(source=>source && /^https?:\/\//i.test(String(source.url || '').trim()))){
+      return true;
+    }
+  }
+  return false;
+}
+
+function syncThreadCardTags(){
+  const page=document.getElementById('page-threads');
+  if(!page) return;
+  page.querySelectorAll('.entry-card[onclick]').forEach(card=>{
+    const match=String(card.getAttribute('onclick') || '').match(/showPage\('entry','([^']+)'\)/);
+    if(!match) return;
+    const entry=getAllEntries().find(item=>String(item.id)===match[1]);
+    if(!entry || entryHasSourceLink(entry)) return;
+    card.querySelectorAll('.tag-verified').forEach(tag=>{
+      tag.classList.remove('tag-verified');
+      tag.classList.add('tag-sources-pending');
+      tag.textContent=UNLINKED_VERIFIED_LABEL;
+    });
+  });
+}
+
 function buildCard(entry,delay){
   const tagMap={verified:'tag-verified',highconf:'tag-highconf',contested:'tag-contested',symbolic:'tag-symbolic',unknown:'tag-unknown'};
   const tagLabel={verified:'Verified',highconf:'High-Confidence',contested:'Contested',symbolic:'Symbolic',unknown:'Unknown'};
   const safeTags=Array.isArray(entry.tags) ? entry.tags : [];
-  const tags=safeTags.slice(0,2).map(t=>`<span class="tag ${tagMap[t]}">${tagLabel[t]}</span>`).join('');
+  const hasSourceLink=entryHasSourceLink(entry);
+  const tags=safeTags.slice(0,2).map(t=>{
+    if(t==='verified' && !hasSourceLink){
+      return `<span class="tag tag-sources-pending">${UNLINKED_VERIFIED_LABEL}</span>`;
+    }
+    return `<span class="tag ${tagMap[t]}">${tagLabel[t]}</span>`;
+  }).join('');
   const entryId=String(entry.id || '');
   const title=entry.title || 'Untitled entry';
   const subtitle=entry.subtitle || '';
   const teaser=entry.teaser || '';
   const period=entry.period || '';
+  const eraPlacementNote=chapterPlacedByEra(entry) ? ERA_PLACEMENT_NOTE : '';
   const guide=SITE_STRUCTURE.entryGuides && SITE_STRUCTURE.entryGuides[entryId] ? SITE_STRUCTURE.entryGuides[entryId] : null;
   const guideSummary=guide && guide.plainSummary ? guide.plainSummary : '';
   const guideMatter=guide && guide.whyItMatters ? guide.whyItMatters : '';
@@ -4912,6 +4969,7 @@ function buildCard(entry,delay){
     : '';
   return `<div class="entry-card reveal-on-scroll" style="transition-delay:${delay}s" onclick="showPage('entry','${entryId}')">
     <div class="entry-num">${getEntryCardLabel(entry)} ${period ? `· ${period}` : ''}</div>
+    ${eraPlacementNote ? `<div class="entry-era-note">${eraPlacementNote}</div>` : ''}
     <div class="entry-title">${title}</div>
     <div class="entry-subtitle">${subtitle}</div>
     ${guidePreview}
@@ -5384,7 +5442,11 @@ function getFilteredArchive(){
   const filtered=(Array.isArray(ARCHIVE) ? ARCHIVE : []).filter(entry=>{
     const haystack=[entry.id,entry.title,entry.subtitle,entry.teaser,entry.period,(entry.sections||[]).join(' '),(entry.tags||[]).join(' ')].join(' ').toLowerCase();
     const matchesSearch=!archiveState.search || haystack.includes(archiveState.search);
-    const matchesTag=archiveState.tag==='all' || (Array.isArray(entry.tags) ? entry.tags : []).includes(archiveState.tag);
+    const entryTags=Array.isArray(entry.tags) ? entry.tags : [];
+    const matchesTag=archiveState.tag==='all'
+      || (archiveState.tag==='verified'
+        ? (entryTags.includes('verified') && entryHasSourceLink(entry))
+        : entryTags.includes(archiveState.tag));
     const matchesEra=archiveState.era==='all' || getEntryEra(entry)===archiveState.era;
     return matchesSearch && matchesTag && matchesEra;
   });
@@ -5422,6 +5484,7 @@ function renderArchive(){
       ? `Filtered by ${parts.join(' · ')}`
       : 'Browse by subject, confidence, or era. Default order follows chronology, with broad-span synthesis chapters placed by their main historical hinge.';
   }
+  syncThreadCardTags();
   revealActivePage();
 }
 
@@ -6405,7 +6468,13 @@ async function renderEntry(id){
   const tagMap={verified:'badge-verified',highconf:'badge-highconf',contested:'badge-contested',symbolic:'badge-symbolic',unknown:'badge-unknown'};
   const tagLabel={verified:'🟢 Verified',highconf:'🔵 High-Confidence',contested:'🟡 Contested',symbolic:'🟠 Symbolic/Mythic',unknown:'⚪ Unknown'};
 
-  const pillsHtml=(Array.isArray(entry.tags) ? entry.tags : []).map(t=>`<div class="truth-pill" style="color:var(--${t==='highconf'?'highconf':t==='verified'?'verified':t==='contested'?'contested':t==='symbolic'?'symbolic':'unknown'});border-color:rgba(${t==='verified'?'52,211,153':t==='highconf'?'96,165,250':t==='contested'?'251,191,36':t==='symbolic'?'167,139,250':'148,163,184'},0.3);background:var(--${t}-bg)"><div class="truth-dot" style="background:var(--${t==='highconf'?'highconf':t})"></div>${tagLabel[t]}</div>`).join('');
+  const hasSourceLink=entryHasSourceLink(entry);
+  const pillsHtml=(Array.isArray(entry.tags) ? entry.tags : []).map(t=>{
+    if(t==='verified' && !hasSourceLink){
+      return `<div class="truth-pill" style="color:var(--unknown);border-color:rgba(148,163,184,0.3);background:var(--unknown-bg)"><div class="truth-dot" style="background:var(--unknown)"></div>${UNLINKED_VERIFIED_LABEL}</div>`;
+    }
+    return `<div class="truth-pill" style="color:var(--${t==='highconf'?'highconf':t==='verified'?'verified':t==='contested'?'contested':t==='symbolic'?'symbolic':'unknown'});border-color:rgba(${t==='verified'?'52,211,153':t==='highconf'?'96,165,250':t==='contested'?'251,191,36':t==='symbolic'?'167,139,250':'148,163,184'},0.3);background:var(--${t}-bg)"><div class="truth-dot" style="background:var(--${t==='highconf'?'highconf':t})"></div>${tagLabel[t]}</div>`;
+  }).join('');
 
   // If this entry has full content, render it; otherwise show a placeholder
   const bodyContent = entry.content || `
@@ -6477,6 +6546,7 @@ async function renderEntry(id){
       <div class="entry-h2">${entry.subtitle}</div>
       <div class="entry-truth-bar">${pillsHtml}</div>
       ${entry.period?`<div style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);">${entry.period}</div>`:''}
+      ${chapterPlacedByEra(entry)?`<div class="entry-era-note entry-header-era-note">${ERA_PLACEMENT_NOTE}</div>`:''}
       <div class="entry-meta-panel">
         <div class="entry-meta-stat"><span>Estimated read</span><strong>${readingTime} min</strong></div>
         <div class="entry-meta-stat"><span>Chapter parts</span><strong>${chapterCount}</strong></div>
@@ -6504,6 +6574,13 @@ async function renderEntry(id){
   }
   applyEvidenceModeState();
   const contentRoot=document.getElementById('entry-content-area');
+  if(!hasSourceLink && contentRoot){
+    contentRoot.querySelectorAll('.badge-verified').forEach(node=>{
+      node.classList.remove('badge-verified');
+      node.classList.add('badge-sources-pending');
+      node.textContent=UNLINKED_VERIFIED_LABEL;
+    });
+  }
   const sectionNodes=[...contentRoot.querySelectorAll('.entry-section[id]')];
   const headingNodes=[...contentRoot.querySelectorAll('.entry-body h2')];
   let navTargets=[];
@@ -6741,6 +6818,7 @@ function renderArchiveAuditIndex(){
       id:entry.id,
       title:entry.title || `Entry ${entry.id}`,
       tags:Array.isArray(entry.tags) ? entry.tags : [],
+      hasSourceLink:entryHasSourceLink(entry),
       audited:noteCount > 0,
       noteCount,
       crossLinkCount:uniqueCrossLinks.length,
@@ -6811,7 +6889,7 @@ function renderArchiveAuditIndex(){
         <span class="archive-audit-chip">${row.crossLinkCount} cross-link${row.crossLinkCount===1?'':'s'}</span>
         <span class="archive-audit-chip">${row.counterSourceHits ? `${row.counterSourceHits} counter-source signal${row.counterSourceHits===1?'':'s'}` : 'No counter-source signal'}</span>
         ${row.updated ? `<span class="archive-audit-chip">Updated ${escapeHtml(row.updated)}</span>` : ''}
-        ${(Array.isArray(row.tags) ? row.tags : []).slice(0,3).map(tag=>`<span class="archive-audit-chip">${escapeHtml(tag)}</span>`).join('')}
+        ${(Array.isArray(row.tags) ? row.tags : []).slice(0,3).map(tag=>`<span class="archive-audit-chip">${escapeHtml(tag==='verified' && !row.hasSourceLink ? UNLINKED_VERIFIED_LABEL : tag)}</span>`).join('')}
       </div>
     </article>
   `).join('');
