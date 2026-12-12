@@ -4414,7 +4414,7 @@ function closeMobileNav(){
 }
 
 const ARCHIVE_CHRONOLOGY_ORDER=[
-  '061','062','001','035','021','002','063','003','023','004','028','060','056','011','025','058','016','026','024','057',
+  '061','062','001','035','002','063','003','023','021','004','028','060','056','011','025','058','016','026','024','057',
   '005','012','013','017','007','006','009','059','047','046','008','019','036','050',
   '033','038','040','039','027','049','041','055','045','037','043','051','042','052',
   '022','031','020','010','018','053','032','014','044','048','034','030',
@@ -4899,6 +4899,11 @@ function toggleEvidenceMode(){
 
 const UNLINKED_VERIFIED_LABEL='Sources named, links being added';
 const ERA_PLACEMENT_NOTE='No start year · placed by era';
+// Chapters whose period names an era instead of a year say exactly where they were placed (Aethar 1355: a generic note did not make the order true for 021).
+const ERA_PLACEMENT_NOTES={'021':'No start year · placed where antiquity begins, c. 3000 BCE'};
+function eraPlacementNote(entry){
+  return ERA_PLACEMENT_NOTES[String((entry && entry.id) || '')] || ERA_PLACEMENT_NOTE;
+}
 
 function chapterPlacedByEra(entry){
   if(!entry) return false;
@@ -4956,7 +4961,7 @@ function buildCard(entry,delay){
   const subtitle=entry.subtitle || '';
   const teaser=entry.teaser || '';
   const period=entry.period || '';
-  const eraPlacementNote=chapterPlacedByEra(entry) ? ERA_PLACEMENT_NOTE : '';
+  const eraPlacementNoteText=chapterPlacedByEra(entry) ? eraPlacementNote(entry) : '';
   const guide=SITE_STRUCTURE.entryGuides && SITE_STRUCTURE.entryGuides[entryId] ? SITE_STRUCTURE.entryGuides[entryId] : null;
   const guideSummary=guide && guide.plainSummary ? guide.plainSummary : '';
   const guideMatter=guide && guide.whyItMatters ? guide.whyItMatters : '';
@@ -4969,7 +4974,7 @@ function buildCard(entry,delay){
     : '';
   return `<div class="entry-card reveal-on-scroll" style="transition-delay:${delay}s" onclick="showPage('entry','${entryId}')">
     <div class="entry-num">${getEntryCardLabel(entry)} ${period ? `· ${period}` : ''}</div>
-    ${eraPlacementNote ? `<div class="entry-era-note">${eraPlacementNote}</div>` : ''}
+    ${eraPlacementNoteText ? `<div class="entry-era-note">${eraPlacementNoteText}</div>` : ''}
     <div class="entry-title">${title}</div>
     <div class="entry-subtitle">${subtitle}</div>
     ${guidePreview}
@@ -6546,7 +6551,7 @@ async function renderEntry(id){
       <div class="entry-h2">${entry.subtitle}</div>
       <div class="entry-truth-bar">${pillsHtml}</div>
       ${entry.period?`<div style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);">${entry.period}</div>`:''}
-      ${chapterPlacedByEra(entry)?`<div class="entry-era-note entry-header-era-note">${ERA_PLACEMENT_NOTE}</div>`:''}
+      ${chapterPlacedByEra(entry)?`<div class="entry-era-note entry-header-era-note">${eraPlacementNote(entry)}</div>`:''}
       <div class="entry-meta-panel">
         <div class="entry-meta-stat"><span>Estimated read</span><strong>${readingTime} min</strong></div>
         <div class="entry-meta-stat"><span>Chapter parts</span><strong>${chapterCount}</strong></div>
