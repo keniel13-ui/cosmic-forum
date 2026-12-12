@@ -6383,7 +6383,65 @@ function showPage(pageId, subId){
 
   window.scrollTo({top:0,behavior:'smooth'});
   revealActivePage();
+
+  if(!forumRouteApplying){
+    const route=forumRouteFor(pageId, subId);
+    if(location.hash!==route && !(route==='#/' && location.hash==='')){
+      history.pushState(null,'',route);
+    }
+  }
 }
+
+// One address per page and per entry, so a visitor can share a link and the back button works.
+// Routes start with "#/" so in-page anchors such as "#what-they-say-theyre-building" keep working.
+let forumRouteApplying=false;
+
+function forumRouteFor(pageId, subId){
+  if(!pageId || pageId==='home') return '#/';
+  const sub=(subId===undefined || subId===null || subId==='') ? '' : '/'+encodeURIComponent(String(subId));
+  return '#/'+encodeURIComponent(pageId)+sub;
+}
+
+function parseForumRoute(hash){
+  const match=/^#\/([^\/]*)(?:\/(.+))?$/.exec(hash || '');
+  if(!match) return null;
+  let pageId;
+  let subId;
+  try{
+    pageId=decodeURIComponent(match[1] || '') || 'home';
+    subId=match[2]!==undefined ? decodeURIComponent(match[2]) : undefined;
+  }catch(error){
+    return null;
+  }
+  if(!document.getElementById(`page-${pageId}`)) return null;
+  if(pageId==='entry' && !(subId && getAllEntries().some(entry=>String(entry.id)===subId))) return null;
+  if(pageId==='essay' && !(subId && ESSAYS.some(essay=>essay.id===subId))) return null;
+  return {pageId, subId};
+}
+
+function applyForumRoute(route){
+  if(!route) return false;
+  forumRouteApplying=true;
+  try{
+    showPage(route.pageId, route.subId);
+  }finally{
+    forumRouteApplying=false;
+  }
+  return true;
+}
+
+window.addEventListener('popstate',()=>{
+  if(location.hash==='' || location.hash==='#'){
+    applyForumRoute({pageId:'home'});
+    return;
+  }
+  const route=parseForumRoute(location.hash);
+  if(route){
+    applyForumRoute(route);
+  }else if(location.hash.startsWith('#/')){
+    applyForumRoute({pageId:'home'});
+  }
+});
 
 function showEntry(entryId){
   showPage('entry', String(entryId));
@@ -7112,7 +7170,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   const requestedEntry=new URLSearchParams(window.location.search).get('entry');
   const requestedEntryExists=requestedEntry && getAllEntries().some(entry=>String(entry.id)===requestedEntry);
-  showPage(requestedEntryExists ? 'entry' : 'home', requestedEntryExists ? requestedEntry : undefined);
+  // A "#/" address wins; the older ?entry= links keep working. Opening the first page never adds a history step.
+  const bootRoute=parseForumRoute(location.hash);
+  applyForumRoute(bootRoute || (requestedEntryExists ? {pageId:'entry', subId:requestedEntry} : {pageId:'home'}));
   safeBoot('renderArchive',()=>renderArchive());
   safeBoot('renderLivingRecord',()=>renderLivingRecord());
   safeBoot('renderPressureThreads',()=>renderPressureThreads());
@@ -7127,6 +7187,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   safeBoot('renderSignalFeed',()=>renderSignalFeed());
   Promise.allSettled([loadPublicationData(),loadStructureData(),loadChapterManifest(),loadPillarManifest()])
     .finally(()=>{
+      // An address for a chapter or pillar that loads late is opened once its data arrives, if the visitor hasn't moved on.
+      if(!bootRoute && currentPage==='home' && location.hash.startsWith('#/') && location.hash!=='#/'){
+        safeBoot('applyForumRoute:post-load',()=>applyForumRoute(parseForumRoute(location.hash)));
+      }
       safeBoot('renderArchive:post-load',()=>renderArchive());
       safeBoot('renderLivingRecord:post-load',()=>renderLivingRecord());
       safeBoot('renderPressureThreads:post-load',()=>renderPressureThreads());
