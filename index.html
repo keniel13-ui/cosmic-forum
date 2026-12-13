@@ -7187,10 +7187,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   safeBoot('renderSignalFeed',()=>renderSignalFeed());
   Promise.allSettled([loadPublicationData(),loadStructureData(),loadChapterManifest(),loadPillarManifest()])
     .finally(()=>{
-      // An address for a chapter or pillar that loads late is opened once its data arrives, if the visitor hasn't moved on.
-      if(!bootRoute && currentPage==='home' && location.hash.startsWith('#/') && location.hash!=='#/'){
-        safeBoot('applyForumRoute:post-load',()=>applyForumRoute(parseForumRoute(location.hash)));
-      }
       safeBoot('renderArchive:post-load',()=>renderArchive());
       safeBoot('renderLivingRecord:post-load',()=>renderLivingRecord());
       safeBoot('renderPressureThreads:post-load',()=>renderPressureThreads());
