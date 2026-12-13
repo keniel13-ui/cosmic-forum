@@ -4900,7 +4900,7 @@ function toggleEvidenceMode(){
 const UNLINKED_VERIFIED_LABEL='Sources named, links being added';
 const ERA_PLACEMENT_NOTE='No start year · placed by era';
 // Chapters whose period names an era instead of a year say exactly where they were placed (Aethar 1355: a generic note did not make the order true for 021).
-const ERA_PLACEMENT_NOTES={'021':'No start year · placed where antiquity begins, c. 3000 BCE'};
+const ERA_PLACEMENT_NOTES={'021':'No start year · placed with the c. 3000 BCE chapters'};
 function eraPlacementNote(entry){
   return ERA_PLACEMENT_NOTES[String((entry && entry.id) || '')] || ERA_PLACEMENT_NOTE;
 }
