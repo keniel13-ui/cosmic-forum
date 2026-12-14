@@ -4014,7 +4014,7 @@ html,body{
       </div>
       <div class="standards-card reveal-on-scroll">
         <h3>Signal Feed rules</h3>
-        <p>The feed links outward by design. Stories are surfaced, not trapped. Each breakdown stays compact and distinguishes event, anomaly, correlation, and context. Some sources are watched manually when no stable machine-readable feed exists.</p>
+        <p>The feed links outward by design. Stories are surfaced, not trapped. Each breakdown stays compact and distinguishes event, anomaly, correlation, and context. Some sources are watched manually when no stable machine-readable feed exists. On the static site, live news headlines load in the browser through api.rss2json.com, which sees the visitor's IP address.</p>
       </div>
       <div class="standards-card reveal-on-scroll">
         <h3>Correction protocol</h3>
@@ -5884,12 +5884,99 @@ function escapeHtml(value){
     .replace(/'/g,'&#39;');
 }
 
+function isPrivateSignalHost(hostname){
+  let h=String(hostname || '').trim().toLowerCase().replace(/^\[/,'').replace(/\]$/,'').replace(/\.$/,'');
+  if(!h) return true;
+  if(h==='localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal') || h.endsWith('.home.arpa') || h==='localtest.me' || h.endsWith('.localtest.me') || h==='lvh.me' || h.endsWith('.lvh.me') || h==='vcap.me' || h.endsWith('.vcap.me')) return true;
+
+  function isPrivateV4(ip){
+    const m=ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if(!m) return false;
+    const nums=m.slice(1).map(Number);
+    if(nums.some(n=>n<0 || n>255)) return true;
+    const [a,b,c]=nums;
+    if(a===0 || a===10 || a===127) return true;
+    if(a===169 && b===254) return true;
+    if(a===172 && b>=16 && b<=31) return true;
+    if(a===192 && b===168) return true;
+    if(a===100 && b>=64 && b<=127) return true;
+    if(a===192 && b===0 && (c===0 || c===2)) return true;
+    if(a===198 && (b===18 || b===19)) return true;
+    if(a>=224) return true;
+    return false;
+  }
+
+  // IPv4 literal (new URL normalizes decimal/hex/octal IPv4 into dotted-quad)
+  if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) return isPrivateV4(h);
+
+  // IPv6 literal (including IPv4-mapped ::ffff:7f00:1 and ::ffff:127.0.0.1)
+  if(h.includes(':')){
+    const hexMapped=h.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if(hexMapped){
+      const hi=parseInt(hexMapped[1],16), lo=parseInt(hexMapped[2],16);
+      return isPrivateV4(`${(hi>>8)&255}.${hi&255}.${(lo>>8)&255}.${lo&255}`);
+    }
+    if(h.startsWith('::ffff:')) return isPrivateV4(h.slice(7)) || true;
+    if(h==='::' || h==='::1') return true;
+    if(h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe8') || h.startsWith('fe9') || h.startsWith('fea') || h.startsWith('feb') || h.startsWith('ff') || h.startsWith('2001:db8:')) return true;
+  }
+
+  // Wildcard DNS-to-IP services (nip.io, sslip.io, xip.io)
+  const wild=h.match(/^(.+)\.(nip\.io|sslip\.io|xip\.io)$/);
+  if(wild){
+    const prefix=wild[1];
+    const dotted=prefix.match(/(?:^|\.)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+    if(dotted && isPrivateV4(dotted[1])) return true;
+    const dashed=prefix.match(/(?:^|[.-])(\d{1,3})-(\d{1,3})-(\d{1,3})-(\d{1,3})$/);
+    if(dashed && isPrivateV4(`${dashed[1]}.${dashed[2]}.${dashed[3]}.${dashed[4]}`)) return true;
+    const hex=prefix.match(/(?:^|[.-])([0-9a-f]{8})$/);
+    if(hex){
+      const n=parseInt(hex[1],16);
+      if(isPrivateV4(`${(n>>>24)&255}.${(n>>>16)&255}.${(n>>>8)&255}.${n&255}`)) return true;
+    }
+    const lastLabel=prefix.split('.').pop() || '';
+    if(lastLabel.includes('-')){
+      const v6=lastLabel.replace(/-/g,':');
+      if(v6==='::1' || v6==='::' || v6.startsWith('fc') || v6.startsWith('fd') || v6.startsWith('fe8') || v6.startsWith('fe9') || v6.startsWith('fea') || v6.startsWith('feb')) return true;
+    }
+  }
+  return false;
+}
+
+function sanitizeSignalUrl(rawUrl){
+  const text=String(rawUrl || '').replace(/[\u0000-\u001F\u007F\s]+/g,'').trim();
+  if(!text) return null;
+  try{
+    const parsed=new URL(text);
+    if(parsed.protocol!=='https:' && parsed.protocol!=='http:') return null;
+    if(!parsed.hostname || parsed.username || parsed.password) return null;
+    if(isPrivateSignalHost(parsed.hostname)) return null;
+    return parsed.toString();
+  }catch(_){
+    return null;
+  }
+}
+
+function parseSignalTimestamp(rawDate){
+  const text=String(rawDate || '').trim();
+  if(!text) return null;
+  const date=new Date(text);
+  if(Number.isNaN(date.getTime())) return null;
+  const year=date.getUTCFullYear();
+  if(year<1990 || year>2100) return null;
+  return date.toISOString();
+}
+
 function formatSignalTime(timestamp){
+  if(!timestamp) return 'Date not provided by source';
   const date=new Date(timestamp);
-  if(Number.isNaN(date.getTime())) return 'Time unavailable';
+  if(Number.isNaN(date.getTime())) return 'Date not provided by source';
+  const year=date.getUTCFullYear();
+  if(year<1990 || year>2100) return 'Date not provided by source';
   return new Intl.DateTimeFormat('en-US',{
     month:'short',
     day:'numeric',
+    year:'numeric',
     hour:'numeric',
     minute:'2-digit'
   }).format(date);
@@ -6243,6 +6330,11 @@ function buildSignalCard(item,index,prefix){
   const breakdown=makeGenericBreakdown(item);
   const breakdownId=`${prefix}-signal-${index}`;
   const provenance=getSignalProvenance(item);
+  const rawLink=item && item.link ? String(item.link).trim() : '';
+  const safeHref=sanitizeSignalUrl(rawLink);
+  const linkMarkup=safeHref
+    ? `<a class="signal-link" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">Read source</a>`
+    : `<span class="source-chip">${rawLink ? 'Source link withheld (unsafe URL)' : 'Source link unavailable'}</span>`;
   return `<article class="signal-card reveal-on-scroll" style="transition-delay:${Math.min(index*0.05,0.3)}s">
     <div class="signal-meta">
       <span class="source-chip">${escapeHtml(item.source)}</span>
@@ -6252,7 +6344,7 @@ function buildSignalCard(item,index,prefix){
     <h3>${escapeHtml(item.title)}</h3>
     <p>${escapeHtml(item.summary || 'Open the source for the full report, then use the breakdown for a compact frame rather than a conclusion.')}</p>
     <div class="signal-actions">
-      <a class="signal-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Read source</a>
+      ${linkMarkup}
       <button class="signal-breakdown-btn" type="button" data-breakdown-toggle="${breakdownId}">Open breakdown</button>
     </div>
     <div class="signal-breakdown" id="${breakdownId}">
@@ -6305,15 +6397,27 @@ function renderSignalFeed(items=signalFeedCache){
 async function loadSignalFeed(){
   renderSignalFeed(signalFeedCache);
   if(window.location.protocol.startsWith('http')){
-    const apiResponse=await fetch('/api/signal',{cache:'no-store'});
-    if(apiResponse.ok){
-      const payload=await apiResponse.json();
-      if(Array.isArray(payload.items) && payload.items.length){
-        signalFeedCache=payload.items;
-        signalFeedMode=payload.mode === 'live' ? 'live' : 'fallback';
-        renderSignalFeed(signalFeedCache);
-        return;
+    const controller=typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer=controller ? setTimeout(()=>controller.abort(),5000) : null;
+    try{
+      const apiResponse=await fetch('/api/signal',{cache:'no-store',signal:controller ? controller.signal : undefined});
+      if(timer) clearTimeout(timer);
+      if(apiResponse.ok){
+        const payload=await apiResponse.json();
+        if(Array.isArray(payload.items) && payload.items.length){
+          signalFeedCache=payload.items.map(it=>({
+            ...it,
+            timestamp:parseSignalTimestamp(it && (it.timestamp !== undefined ? it.timestamp : it.publishedAt)),
+            link:sanitizeSignalUrl(it && it.link) ? it.link : (it && it.link ? String(it.link) : '')
+          }));
+          signalFeedMode=payload.mode === 'live' ? 'live' : 'fallback';
+          renderSignalFeed(signalFeedCache);
+          return;
+        }
       }
+    }catch(_){
+      if(timer) clearTimeout(timer);
+      // Fall through cleanly to the browser rss2json path when /api/signal rejects or aborts.
     }
   }
   const fetches=SIGNAL_RSS_SOURCES.map(async item=>{
@@ -6321,12 +6425,13 @@ async function loadSignalFeed(){
     const response=await fetch(endpoint);
     if(!response.ok) throw new Error(`Feed failed: ${item.source}`);
     const data=await response.json();
-    return (data.items || []).slice(0,3).map(story=>({
+    if(!data || data.status !== 'ok' || !Array.isArray(data.items)) throw new Error(`Feed status error: ${item.source}`);
+    return data.items.slice(0,3).map(story=>({
       title:story.title,
       source:item.source,
-      timestamp:story.pubDate || new Date().toISOString(),
+      timestamp:parseSignalTimestamp(story.pubDate),
       link:story.link,
-      summary:(story.description || story.contentSnippet || '').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220) || 'Open the source for the full report and use the breakdown for context, not closure.',
+      summary:String(story.description || story.contentSnippet || '').replace(/<(script|style|iframe|object|embed|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220) || 'Open the source for the full report and use the breakdown for context, not closure.',
       provenance:'Live RSS'
     }));
   });
@@ -6343,7 +6448,15 @@ async function loadSignalFeed(){
   const deduped=[];
   const seen=new Set();
   liveItems
-    .sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp))
+    .sort((a,b)=>{
+      const ta=a.timestamp ? Date.parse(a.timestamp) : NaN;
+      const tb=b.timestamp ? Date.parse(b.timestamp) : NaN;
+      const aValid=Number.isFinite(ta), bValid=Number.isFinite(tb);
+      if(aValid && bValid) return tb-ta;
+      if(aValid) return -1;
+      if(bValid) return 1;
+      return String(a.source||'').localeCompare(String(b.source||'')) || String(a.title||'').localeCompare(String(b.title||''));
+    })
     .forEach(item=>{
       const key=`${item.source}-${item.title}`.toLowerCase();
       if(!seen.has(key)){
