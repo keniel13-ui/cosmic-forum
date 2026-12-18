@@ -88,7 +88,9 @@ test('Entry 028: Discernment Map added, sequential parts, truth boundaries tight
   assert.ok(e028.sections.includes('The Discernment Map'), '028 sections[] must list The Discernment Map');
   assert.ok(e028.content.includes('id="entry-sec-028-discernment"'), '028 content must include Discernment Map section');
   assert.ok(e028.content.includes('<span class="section-num">Part Nine</span>'), '028 must not skip Part Nine');
-  assert.equal(e028.content.includes('395 sacred symbols'), false, '028 must not claim an unbacked 395-symbol catalog');
+  assert.equal(e028.content.includes('395 sacred symbols'), false, '028 must not claim an unbacked symbol catalog');
+  assert.equal(e028.content.includes('395-item'), false, '028 must not name the internal catalog count');
+  assert.equal(e028.content.includes('395-symbol'), false, '028 must not name the internal catalog count');
   assert.equal(e028.content.includes('Lucky Swastika'), false, '028 must not misname the Boy Scouts Thanks Badge');
   assert.ok(e028.content.includes('Thanks Badge'), '028 must name the Boy Scouts Thanks Badge');
   assert.equal((e028.content.match(/Merkabah/g) || []).length, 0, 'duplicate Merkabah removed');
@@ -111,7 +113,7 @@ test('Work-order six pillars deepened with dates, Hard Evidence First, Modern Br
     'entertainment-001': ['334 U.S. 131', 'August 7, 2020', 'SAG-AFTRA', 'Modern Bridge'],
     'nature-001': ['Rodell', 'Ostrom', 'Terra Preta', 'Modern Bridge'],
     'deeptime-001': ['Patterson (1956)', 'Alvarez', 'Nunn', 'Modern Bridge'],
-    'education-001': ['10.7 million acres', '523(a)(8)', '27%', 'Modern Bridge'],
+    'education-001': ['10.7 million acres', '523(a)(8)', '28%', 'Modern Bridge'],
     'math-001': ['Eleanor Robson', 'Brahmagupta', 'khipu', 'Modern Bridge'],
     'philosophy-001': ['Layer Two', 'Ibn Khaldun', '1656', 'Modern Bridge'],
   };
@@ -155,6 +157,7 @@ test('Live mechanics: chapterContentCache defined, Thread 005 on page-threads, d
   assert.equal(html.includes('caisi-signs-agreements-regarding-frontier-ai-national-security-testing'), false, '404 NIST URL must be replaced');
   assert.equal(PUB.siteReviewDate, '2026-12-18', 'siteReviewDate must be updated to 2026-12-18');
   assert.equal(PUB.revisionLedger[0].date, '2026-12-18', 'newest revisionLedger entry must be 2026-12-18');
+  assert.equal(PUB.revisionLedger[0].summary.includes('395'), false, 'public ledger must not name the internal catalog count');
 
   // Verify buildSignalCard omits canned breakdown on live RSS items without authored breakdown
   const sandbox = {
